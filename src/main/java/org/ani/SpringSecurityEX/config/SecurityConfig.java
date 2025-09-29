@@ -1,5 +1,6 @@
 package org.ani.SpringSecurityEX.config;
 
+import org.ani.SpringSecurityEX.filter.JwtFilter;
 import org.ani.SpringSecurityEX.service.MyUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -26,6 +28,9 @@ public class SecurityConfig
 {
 	@Autowired
 	private UserDetailsService userDetailsService;
+	
+	@Autowired
+	private JwtFilter jwtFilter;
 	
 	
 	@Bean
@@ -42,8 +47,9 @@ public class SecurityConfig
 			.httpBasic(Customizer.withDefaults())//Allow login from postman
 		
 			//It create new session for every login request.
-			.sessionManagement(session-> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-			.build();//It by-pass security for every request
+			.sessionManagement(session-> session
+					.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+			.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)			.build();//It by-pass security for every request
 	}
 	
 	//Hard Coded Username and Password
